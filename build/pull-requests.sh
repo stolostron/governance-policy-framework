@@ -88,8 +88,10 @@ bot_users=$(echo "${bot_users}" | jq -Rsc 'split("\n") | map(select(. != ""))')
 filtered_pr_json=$(echo "${repo_pr_json}" | jq --argjson user_filter "$(echo "${users}" | jq -R '.' | jq -s '.')" 'select(.user.login | IN($user_filter[]) | not)')
 bot_pr_json=$(echo "${filtered_pr_json}" | jq --argjson user_filter "${bot_users}" 'select(.user.login | IN($user_filter[]))')
 community_pr_json=$(echo "${filtered_pr_json}" | jq --argjson user_filter "${bot_users}" 'select(.user.login | IN($user_filter[]) | not)')
+awaiting_merge_json=$(echo "${repo_pr_json}" | jq 'select(.labels | any(.name == "approved") and any(.name == "lgtm"))')
 
 # Print the PRs
 print_prs "Community" "${community_pr_json}"
 print_prs "Squad" "${squad_pr_json}"
 print_prs "Bot" "${bot_pr_json}" ".user.login,.html_url"
+print_prs "Awaiting Merge" "${awaiting_merge_json}"
