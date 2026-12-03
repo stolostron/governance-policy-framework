@@ -74,7 +74,12 @@ func query(host string, token string, query string, insecure bool) (time.Time, f
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, warnings, err := v1api.Query(ctx, query, time.Now())
+	result, warnings, infos, err := v1api.Query(ctx, query, time.Now())
+
+	if len(infos) > 0 {
+		klog.Infof("Prometheus query infos: %v", infos)
+	}
+
 	if err != nil {
 		klog.Exitf("Error querying Prometheus: %v\n", err)
 	}
